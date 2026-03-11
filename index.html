@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<title>Отчёт 08–10 марта</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&family=Roboto+Condensed:wght@300;400;700&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --orange: #e07020;
+    --orange-dim: #a85010;
+    --gold: #d4a020;
+    --green: #3db870;
+    --red: #d05050;
+    --bg: #0e0a06;
+    --card: #1a1208;
+    --border: rgba(200,120,20,0.2);
+    --text: #f0e8d8;
+    --muted: #806040;
+  }
+
+  html, body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Roboto Condensed', sans-serif;
+    min-height: 100vh;
+    padding-bottom: 40px;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* ── BANNER ── */
+  .banner {
+    background: linear-gradient(160deg, #1a0c02 0%, #3d1c06 40%, #2a1004 100%);
+    padding: 24px 18px 22px;
+    position: relative;
+    overflow: hidden;
+    border-bottom: 2px solid var(--orange-dim);
+  }
+  .banner::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 200px; height: 200px;
+    border-radius: 50%;
+    background: rgba(200,100,0,0.12);
+  }
+  .banner::after {
+    content: '';
+    position: absolute;
+    bottom: -40px; left: -40px;
+    width: 150px; height: 150px;
+    border-radius: 50%;
+    background: rgba(200,80,0,0.08);
+  }
+  .banner-inner { position: relative; z-index: 1; max-width: 480px; margin: 0 auto; }
+
+  .eyebrow {
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    margin-bottom: 10px;
+    text-transform: uppercase;
+  }
+  .headline {
+    font-family: 'Oswald', sans-serif;
+    font-weight: 700;
+    font-size: 28px;
+    line-height: 1.15;
+    color: #fff;
+    margin-bottom: 6px;
+  }
+  .headline span {
+    background: rgba(0,0,0,0.35);
+    padding: 1px 8px;
+    border-radius: 5px;
+    color: var(--orange);
+  }
+  .sub { font-size: 13px; color: var(--muted); margin-bottom: 18px; }
+
+  .profit-box {
+    background: rgba(0,0,0,0.5);
+    border: 1px solid rgba(200,120,20,0.3);
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+    backdrop-filter: blur(6px);
+  }
+  .profit-label { font-size: 11px; letter-spacing: 2px; color: var(--muted); margin-bottom: 4px; }
+  .profit-num {
+    font-family: 'Oswald', sans-serif;
+    font-weight: 700;
+    font-size: 52px;
+    color: var(--gold);
+    line-height: 1;
+    text-shadow: 0 0 30px rgba(212,160,32,0.4);
+  }
+  .profit-sub { font-size: 12px; color: #5a4020; margin-top: 5px; }
+
+  .stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+  }
+  .stat {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 4px;
+    text-align: center;
+  }
+  .stat-val {
+    font-family: 'Oswald', sans-serif;
+    font-weight: 700;
+    font-size: 22px;
+    color: var(--gold);
+  }
+  .stat-lbl { font-size: 10px; letter-spacing: 1.5px; color: var(--muted); margin-top: 2px; }
+
+  /* ── DAYS ── */
+  .days { max-width: 480px; margin: 0 auto; padding: 14px 12px 0; }
+
+  .day-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 10px;
+    overflow: hidden;
+    transition: border-color .2s;
+  }
+  .day-card.is-open { border-color: rgba(200,120,20,0.45); }
+
+  .day-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+  .day-name {
+    font-family: 'Oswald', sans-serif;
+    font-weight: 700;
+    font-size: 18px;
+    color: var(--orange);
+  }
+  .day-score { font-size: 12px; margin-top: 3px; }
+  .day-total {
+    font-family: 'Oswald', sans-serif;
+    font-weight: 700;
+    font-size: 20px;
+    color: var(--green);
+    text-align: right;
+  }
+  .day-total-lbl { font-size: 10px; letter-spacing: 1px; color: var(--muted); text-align: right; }
+
+  .toggle-btn {
+    width: 100%;
+    background: transparent;
+    border: none;
+    padding: 10px 14px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: var(--orange);
+    font-family: 'Oswald', sans-serif;
+    font-size: 12px;
+    letter-spacing: 2px;
+    transition: background .15s;
+  }
+  .toggle-btn:active { background: rgba(255,140,0,0.08); }
+  .toggle-icon {
+    width: 22px; height: 22px;
+    border: 1px solid rgba(200,120,20,0.4);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px;
+    transition: transform .3s;
+    flex-shrink: 0;
+  }
+  .toggle-icon.open { transform: rotate(180deg); }
+
+  /* Bets list */
+  .bets-list {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height .4s ease;
+    border-top: 0px solid transparent;
+  }
+  .bets-list.open {
+    border-top: 1px solid rgba(255,255,255,0.05);
+  }
+
+  .bet-row {
+    display: flex;
+    align-items: center;
+    padding: 9px 14px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    gap: 9px;
+  }
+  .bet-row:last-child { border-bottom: none; }
+  .bet-row.win { background: rgba(0,180,80,0.04); }
+  .bet-row.lose { background: rgba(200,60,60,0.04); }
+
+  .bet-icon { font-size: 15px; flex-shrink: 0; width: 20px; }
+  .bet-info { flex: 1; min-width: 0; }
+  .bet-match {
+    font-size: 13px;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .bet-meta { display: flex; gap: 6px; align-items: center; margin-top: 3px; flex-wrap: wrap; }
+  .bet-tag {
+    font-size: 10px;
+    letter-spacing: 1px;
+    background: rgba(200,100,0,0.15);
+    color: var(--orange);
+    border: 1px solid rgba(200,100,0,0.25);
+    padding: 1px 6px;
+    border-radius: 4px;
+  }
+  .bet-kf { font-size: 11px; color: var(--gold); }
+  .bet-profit {
+    font-family: 'Oswald', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    flex-shrink: 0;
+    text-align: right;
+    min-width: 76px;
+  }
+  .bet-profit.win { color: var(--green); }
+  .bet-profit.lose { color: var(--red); }
+
+  /* ── CTA ── */
+  .cta {
+    text-align: center;
+    margin-top: 16px;
+    padding: 20px 14px;
+    background: rgba(200,100,0,0.05);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+  .cta-fire { font-size: 26px; margin-bottom: 6px; }
+  .cta-title {
+    font-family: 'Oswald', sans-serif;
+    font-weight: 700;
+    font-size: 18px;
+    color: var(--orange);
+    margin-bottom: 4px;
+  }
+  .cta-sub { font-size: 13px; color: var(--muted); margin-bottom: 14px; }
+  .cta-btn {
+    display: inline-block;
+    background: var(--orange-dim);
+    padding: 11px 32px;
+    border-radius: 28px;
+    font-family: 'Oswald', sans-serif;
+    font-weight: 700;
+    font-size: 17px;
+    color: #fff;
+    letter-spacing: 1px;
+    text-decoration: none;
+  }
+</style>
+</head>
+<body>
+
+<!-- BANNER -->
+<div class="banner">
+  <div class="banner-inner">
+    <div class="eyebrow">📅 08 – 10 марта 2026 · честный отчёт</div>
+    <div class="headline">СТАВИЛИ ПО <span>5 000 ₽</span><br>НА КАЖДЫЙ ПРОГНОЗ</div>
+    <div class="sub">31 ставка · 3 дня · без фильтров</div>
+
+    <div class="profit-box">
+      <div class="profit-label">ЧИСТАЯ ПРИБЫЛЬ ЗА 3 ДНЯ</div>
+      <div class="profit-num">+33 000 ₽</div>
+      <div class="profit-sub">вложено 155 000 ₽ · возврат 188 000 ₽</div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><div class="stat-val">20/31</div><div class="stat-lbl">ПОБЕД</div></div>
+      <div class="stat"><div class="stat-val">64.5%</div><div class="stat-lbl">ТОЧНОСТЬ</div></div>
+      <div class="stat"><div class="stat-val">+21.3%</div><div class="stat-lbl">ROI</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- DAYS -->
+<div class="days" id="days"></div>
+
+<script>
+const days = [
+  {
+    date:"08 МАРТА", wins:7, losses:4, total:"+7 350 ₽",
+    bets:[
+      {win:true,  match:"Город Тайнан — Тайчжун Футуро",     bet:"ТБ 2.5",     kf:"1.69", profit:"+3 450 ₽"},
+      {win:true,  match:"Оренбург — Зенит",                  bet:"Обе забьют", kf:"2.07", profit:"+5 350 ₽"},
+      {win:false, match:"Спарта Роттердам — ПЕК Зволле",     bet:"ТБ 2.5",     kf:"1.56", profit:"−5 000 ₽"},
+      {win:false, match:"Лечче — Кремонезе",                 bet:"ТМ 2.5",     kf:"1.47", profit:"−5 000 ₽"},
+      {win:true,  match:"Карлсруэ — Динамо Дрезден",         bet:"ТБ 2.5",     kf:"1.75", profit:"+3 750 ₽"},
+      {win:true,  match:"Севилья — Райо Вальекано",          bet:"1X",         kf:"1.46", profit:"+2 300 ₽"},
+      {win:true,  match:"Бенфика — Порту",                   bet:"ТБ 1.5",     kf:"1.48", profit:"+2 400 ₽"},
+      {win:false, match:"NEC Неймеген — Волендам",           bet:"Обе забьют", kf:"1.74", profit:"−5 000 ₽"},
+      {win:true,  match:"Лион — Paris FC",                   bet:"Обе забьют", kf:"1.90", profit:"+4 500 ₽"},
+      {win:true,  match:"Валенсия — Алавес",                 bet:"Обе забьют", kf:"2.12", profit:"+5 600 ₽"},
+      {win:false, match:"Санта-Клара — Гимарайнш",           bet:"Обе забьют", kf:"2.10", profit:"−5 000 ₽"},
+    ]
+  },
+  {
+    date:"09 МАРТА", wins:8, losses:2, total:"+23 950 ₽",
+    bets:[
+      {win:true,  match:"Эюпспор — Коджаэлиспор",            bet:"ТМ 2.5",     kf:"1.64", profit:"+3 200 ₽"},
+      {win:true,  match:"Локомотив — Ахмат",                 bet:"ТБ 2.5",     kf:"1.81", profit:"+4 050 ₽"},
+      {win:true,  match:"Minerva Punjab — NorthEast Utd",    bet:"Обе забьют", kf:"1.74", profit:"+3 700 ₽"},
+      {win:true,  match:"Спартак — Акрон",                   bet:"Обе забьют", kf:"1.97", profit:"+4 850 ₽"},
+      {win:true,  match:"Кайсериспор — Трабзонспор",         bet:"ТБ 2.5",     kf:"1.83", profit:"+4 150 ₽"},
+      {win:false, match:"Аланьяспор — Генчлербирлиги",       bet:"ТБ 2.5",     kf:"2.10", profit:"−5 000 ₽"},
+      {win:false, match:"Висла Плоцк — Арка Гдыня",          bet:"ТМ 2.5",     kf:"1.63", profit:"−5 000 ₽"},
+      {win:true,  match:"Лацио — Сассуоло",                  bet:"Обе забьют", kf:"1.98", profit:"+4 900 ₽"},
+      {win:true,  match:"Эспаньол — Овьедо",                 bet:"Обе забьют", kf:"2.05", profit:"+5 250 ₽"},
+      {win:true,  match:"Тондела — Риу Аве",                 bet:"ТМ 2.5",     kf:"1.77", profit:"+3 850 ₽"},
+    ]
+  },
+  {
+    date:"10 МАРТА", wins:5, losses:5, total:"+6 700 ₽",
+    bets:[
+      {win:false, match:"Матида Зелвия — Канвон",            bet:"ТБ 2.5",     kf:"2.19", profit:"−5 000 ₽"},
+      {win:false, match:"Бурирам — Мельбурн Сити",           bet:"ТБ 3.5",     kf:"3.39", profit:"−5 000 ₽"},
+      {win:false, match:"Галатасарай — Ливерпуль",           bet:"ТБ 2.5",     kf:"1.49", profit:"−5 000 ₽"},
+      {win:true,  match:"Ayr Utd — Queen's Park",            bet:"ТБ 2.5",     kf:"2.11", profit:"+5 550 ₽"},
+      {win:true,  match:"Рексем — Халл Сити",                bet:"ТБ 2.5",     kf:"1.92", profit:"+4 600 ₽"},
+      {win:true,  match:"Портсмут — Суонси",                 bet:"ТБ 2.5",     kf:"2.42", profit:"+7 100 ₽"},
+      {win:true,  match:"Аталанта — Бавария",                bet:"ТБ 3.5",     kf:"2.22", profit:"+6 100 ₽"},
+      {win:true,  match:"Атлетико — Тоттенхэм",              bet:"ТБ 2.5",     kf:"1.67", profit:"+3 350 ₽"},
+      {win:false, match:"Ньюкасл — Барселона",               bet:"ТБ 2.5",     kf:"1.46", profit:"−5 000 ₽"},
+      {win:false, match:"Сток Сити — Ипсвич",                bet:"Обе — Нет",  kf:"1.88", profit:"−5 000 ₽"},
+    ]
+  }
+];
+
+const container = document.getElementById('days');
+
+days.forEach((day, i) => {
+  const ROW_H = 56;
+
+  const card = document.createElement('div');
+  card.className = 'day-card';
+
+  // Header
+  card.innerHTML = `
+    <div class="day-header">
+      <div>
+        <div class="day-name">${day.date}</div>
+        <div class="day-score">
+          <span style="color:#3db870">✅ ${day.wins}</span>
+          <span style="color:#5a4020;margin:0 5px">·</span>
+          <span style="color:#d05050">❌ ${day.losses}</span>
+        </div>
+      </div>
+      <div>
+        <div class="day-total">${day.total}</div>
+        <div class="day-total-lbl">ИТОГ ДНЯ</div>
+      </div>
+    </div>
+
+    <button class="toggle-btn" id="btn-${i}">
+      <span>ПОДРОБНОСТИ СТАВОК (${day.bets.length})</span>
+      <span class="toggle-icon" id="icon-${i}">▼</span>
+    </button>
+
+    <div class="bets-list" id="list-${i}">
+      ${day.bets.map(b => `
+        <div class="bet-row ${b.win ? 'win' : 'lose'}">
+          <div class="bet-icon">${b.win ? '✅' : '❌'}</div>
+          <div class="bet-info">
+            <div class="bet-match">${b.match}</div>
+            <div class="bet-meta">
+              <span class="bet-tag">${b.bet}</span>
+              <span class="bet-kf">КФ ${b.kf}</span>
+            </div>
+          </div>
+          <div class="bet-profit ${b.win ? 'win' : 'lose'}">${b.profit}</div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+
+  container.appendChild(card);
+
+  // Toggle logic
+  const btn  = document.getElementById(`btn-${i}`);
+  const list = document.getElementById(`list-${i}`);
+  const icon = document.getElementById(`icon-${i}`);
+
+  btn.addEventListener('click', () => {
+    const isOpen = list.classList.contains('open');
+    if (isOpen) {
+      list.style.maxHeight = '0';
+      list.classList.remove('open');
+      icon.classList.remove('open');
+      card.classList.remove('is-open');
+      btn.querySelector('span').textContent = `ПОДРОБНОСТИ СТАВОК (${day.bets.length})`;
+    } else {
+      list.style.maxHeight = `${day.bets.length * ROW_H}px`;
+      list.classList.add('open');
+      icon.classList.add('open');
+      card.classList.add('is-open');
+      btn.querySelector('span').textContent = 'СКРЫТЬ';
+    }
+  });
+});
+
+// CTA
+container.insertAdjacentHTML('beforeend', `
+  <div class="cta">
+    <div class="cta-fire">🔥</div>
+    <div class="cta-title">ПРОГНОЗЫ КАЖДЫЙ ДЕНЬ</div>
+    <div class="cta-sub">Аналитика · статистика · честные результаты</div>
+    <a class="cta-btn" href="https://t.me/pr0gn0z_sp0rt">@pr0gn0z_sp0rt</a>
+  </div>
+`);
+
+// Telegram Web App init
+if (window.Telegram?.WebApp) {
+  window.Telegram.WebApp.ready();
+  window.Telegram.WebApp.expand();
+}
+</script>
+</body>
+</html>
